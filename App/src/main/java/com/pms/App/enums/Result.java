@@ -1,0 +1,5 @@
+package com.pms.App.enums;
+
+public enum Result {
+    SUCCESS,INTERNAL_SERVER_ERROR,INVALID_CGPA,NO_USER_FOUND,USER_PROFILE_ALREADY_UPDATED
+}

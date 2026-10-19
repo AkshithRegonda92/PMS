@@ -4,9 +4,10 @@ import com.pms.App.dto.LoginRequest;
 import com.pms.App.dto.RegisterRequest;
 import com.pms.App.dto.SendOtpRequest;
 import com.pms.App.dto.VerifyOtpRequest;
-import com.pms.App.model.Role;
+import com.pms.App.enums.Role;
 import com.pms.App.model.User;
 import com.pms.App.repository.UserRepository;
+import com.pms.App.service.AuthService;
 import com.pms.App.service.EmailService;
 import com.pms.App.service.OtpService;
 import com.pms.App.service.PasswordService;
@@ -14,7 +15,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,16 +28,32 @@ public class AuthController
     private final OtpService otpService;
     private final PasswordService passwordService;
     private final EmailService emailService;
+    private final AuthService authService;
 
-    public AuthController(UserRepository userRepository, OtpService otpService, EmailService emailService,PasswordService passwordService){
+    public AuthController(UserRepository userRepository, OtpService otpService, EmailService emailService,PasswordService passwordService,AuthService authService){
         this.userRepository = userRepository;
         this.otpService = otpService;
         this.emailService = emailService;
         this.passwordService = passwordService;
+        this.authService = authService;
     }
 
     @PostMapping("/sign-up")
     public ResponseEntity<String> register(@RequestBody RegisterRequest request){
+
+        String name = request.getName();
+        String email = request.getEmail();
+        String password_hash = passwordService.hashPassword(request.getPassword());
+        Role role = request.getRole();
+        Instant created_at = Instant.now();
+
+        boolean validUser = authService.verifyUser(email,role.name());
+
+        if(!validUser){
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Please enter a valid email..");
+        }
+
         if(!otpService.emailVerified(request.getEmail())){
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body("Please verify your email..");
@@ -46,12 +62,6 @@ public class AuthController
         if(userRepository.userExistsByEmail(request.getEmail())){
             return ResponseEntity.status(HttpStatus.CONFLICT).body("User already exists. Please proceed to login..");
         }
-
-        String name = request.getName();
-        String email = request.getEmail();
-        String password_hash = passwordService.hashPassword(request.getPassword());
-        Role role = request.getRole();
-        Instant created_at = Instant.now();
 
         int rows = userRepository.saveUser(name,email,password_hash,role,true,created_at);
 

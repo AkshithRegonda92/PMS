@@ -1,8 +1,10 @@
 package com.pms.App.model;
 
+import com.pms.App.enums.Role;
+
 public class User
 {
-    private String userId;
+    private int userId;
     private String name;
     private String email;
     private String password_hash;
@@ -12,7 +14,7 @@ public class User
     public User(){
     }
 
-    public String getUserId(){
+    public int getUserId(){
         return this.userId;
     }
 
@@ -36,7 +38,7 @@ public class User
         return this.email_verified;
     }
 
-    public void setUserId(String userId){
+    public void setUserId(int userId){
         this.userId = userId;
     }
 

@@ -1,6 +1,6 @@
 package com.pms.App.repository;
 
-import com.pms.App.model.Role;
+import com.pms.App.enums.Role;
 import com.pms.App.model.User;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -46,7 +46,7 @@ public class UserRepository
 
         List<User> users = template.query(sql,(rs,rowNum)->{
             User u = new User();
-            u.setUserId(rs.getString("id"));
+            u.setUserId(rs.getInt("id"));
             u.setName(rs.getString("name"));
             u.setEmail(rs.getString("email"));
             u.setPassword_hash(rs.getString("password_hash"));

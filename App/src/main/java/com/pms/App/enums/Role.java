@@ -1,4 +1,4 @@
-package com.pms.App.model;
+package com.pms.App.enums;
 
 public enum Role {
     STUDENT,

@@ -1,6 +1,6 @@
 package com.pms.App.dto;
 
-import com.pms.App.model.Role;
+import com.pms.App.enums.Role;
 
 public class RegisterRequest
 {
