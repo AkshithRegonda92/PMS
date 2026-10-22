@@ -81,9 +81,23 @@ public class StudentController
 
         int userId = (Integer) session.getAttribute("loggedInUserId");
 
-        if(resume.isEmpty()){
+        if(resume == null || resume.isEmpty()){
             return ResponseEntity.badRequest().body("Please select a file..");
         }
+
+        String fileName = resume.getOriginalFilename();
+
+        if(fileName == null || !fileName.endsWith(".pdf")){
+            return ResponseEntity.badRequest().body("Only pdf files allowed..");
+        }
+
+        long maxSize = 5 * 1024 * 1024;
+
+        if(resume.getSize() > maxSize){
+            return ResponseEntity.badRequest().body("The file can not exceed 5MB");
+        }
+
+
 
         try{
             Result result = studentService.uploadResume(resume,userId);

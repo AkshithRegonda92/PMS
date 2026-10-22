@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard | Placement Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="login-page">
+    <section class="login-card">
+        <div class="brand">
+            <div class="brand-mark">P</div>
+            <span>Placement Portal</span>
+        </div>
+
+        <div class="login-heading">
+            <h1>Recruiter Dashboard</h1>
+            <p>Welcome to your placement management workspace.</p>
+        </div>
+
+        <div>
+            <h3>Manage your placement requests</h3>
+            <p>Submit a request to hire eligible students and track its approval status.</p>
+        </div>
+
+        <button
+                type="button"
+                class="primary-button"
+                onclick="window.location.href='placement-request.html'">
+            Submit Placement Request
+        </button>
+
+        <button
+                type="button"
+                class="primary-button"
+                onclick="window.location.href='my-requests.html'">
+            Track My Requests
+        </button>
+
+        <button
+                type="button"
+                class="primary-button"
+                id="logoutButton">
+            Log out
+        </button>
+
+        <p id="dashboardMessage" class="message" role="alert"></p>
+    </section>
+
+    <footer>Placement Management System</footer>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/recruiter-dashboard.js"></script>
+</body>
+</html>

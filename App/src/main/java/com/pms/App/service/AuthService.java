@@ -10,6 +10,7 @@ public class AuthService
 
         boolean isStudent = (!"STUDENT".equals(role)) || (email.contains("student"));
 
-        return containsNITW && isStudent;
+        //return containsNITW && isStudent;
+        return true;
     }
 }
