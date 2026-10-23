@@ -12,6 +12,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import com.pms.App.dto.StudentProfileResponse;
+import com.pms.App.model.Student;
+import com.pms.App.model.User;
+import com.pms.App.repository.UserRepository;
 
 import java.io.IOException;
 import java.sql.SQLIntegrityConstraintViolationException;
@@ -22,10 +26,12 @@ public class StudentController
 {
     private final StudentService studentService;
     private final StudentRepository studentRepository;
+    private final UserRepository userRepository;
 
-    public StudentController(StudentService studentService,StudentRepository studentRepository){
+    public StudentController(StudentService studentService,StudentRepository studentRepository,UserRepository userRepository){
         this.studentService = studentService;
         this.studentRepository = studentRepository;
+        this.userRepository = userRepository;
     }
 
     @PostMapping("/complete-profile/me")
@@ -113,5 +119,64 @@ public class StudentController
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Could not upload resume, please try again..");
         }
     }
+
+
+    @GetMapping("/profile/me")
+    public ResponseEntity<?> getMyProfile(HttpServletRequest request) {
+
+        HttpSession session = request.getSession(false);
+
+        if (session == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Please log in first");
+        }
+
+        if (!"STUDENT".equals(session.getAttribute("loggedInUserRole"))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Only students can access this");
+        }
+
+        Object sessionUserId = session.getAttribute("loggedInUserId");
+
+        if (!(sessionUserId instanceof Integer)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Invalid session. Please log in again.");
+        }
+
+        int userId = (Integer) sessionUserId;
+
+        Student student = studentService.getStudentByUserId(userId);
+
+        if (student == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Student profile has not been completed");
+        }
+
+        User user = userRepository.findById(userId);
+
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("User not found");
+        }
+
+        StudentProfileResponse response = new StudentProfileResponse();
+
+        response.setUserId(user.getUserId());
+        response.setName(user.getName());
+        response.setEmail(user.getEmail());
+
+        response.setRollNo(student.getRollNo());
+        response.setProgram(student.getProgram());
+        response.setBranch(student.getBranch());
+        response.setYearOfGraduation(student.getYearOfGraduation());
+        response.setCgpa(student.getCgpa());
+        response.setBacklogs(student.getBacklogs());
+        response.setSkills(student.getSkills());
+        response.setResumePath(student.getResumePath());
+        response.setPlaced(student.isPlaced());
+
+        return ResponseEntity.ok(response);
+    }
+
 
 }

@@ -160,3 +160,58 @@ footer {
         padding: 26px 22px;
     }
 }
+
+
+#requestsContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+}
+
+.request-item {
+    padding: 18px;
+    border: 1px solid #e8e9ed;
+    border-radius: 10px;
+    background: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.request-item h3 {
+    margin-top: 0;
+    font-size: 17px;
+}
+
+.request-item p {
+    color: #555b65;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+.request-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.request-actions .primary-button {
+    margin-top: 0;
+}
+
+.request-actions button[data-status="APPROVED"] {
+    background: #18794e;
+}
+
+.request-actions button[data-status="REJECTED"] {
+    background: #b42318;
+}
+
+.request-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

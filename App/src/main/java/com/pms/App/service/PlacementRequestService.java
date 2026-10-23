@@ -3,22 +3,29 @@ package com.pms.App.service;
 
 import com.pms.App.exception.InvalidRecruiterRequestException;
 import com.pms.App.model.PlacementRequest;
+import com.pms.App.model.Student;
 import com.pms.App.repository.PlacementRequestRepository;
 import com.pms.App.repository.RecruiterRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.pms.App.repository.StudentRepository;
+
+import java.util.List;
 
 @Service
 public class PlacementRequestService {
 
     private final PlacementRequestRepository placementRequestRepository;
     private final RecruiterRepository recruiterRepository;
+    private final StudentRepository studentRepository;
 
     public PlacementRequestService(
             PlacementRequestRepository placementRequestRepository,
-            RecruiterRepository recruiterRepository) {
+            RecruiterRepository recruiterRepository,
+            StudentRepository studentRepository) {
         this.placementRequestRepository = placementRequestRepository;
         this.recruiterRepository = recruiterRepository;
+        this.studentRepository = studentRepository;
     }
 
     @Transactional
@@ -175,4 +182,50 @@ public class PlacementRequestService {
 
         return placementRequestRepository.findByRecruiterId(recruiterId);
     }
+
+
+    public List<PlacementRequest> getApprovedRequests(int userId) {
+
+        if (userId <= 0) {
+            throw new IllegalArgumentException("Invalid student ID.");
+        }
+
+        Student student = studentRepository.findStudentByUserId(userId);
+
+        if (student == null) {
+            throw new IllegalArgumentException(
+                    "Please complete your student profile first.");
+        }
+
+        if (student.getBacklogs() > 0) {
+            return List.of();
+        }
+
+        List<PlacementRequest> approvedRequests =
+                placementRequestRepository.findApprovedRequests();
+
+        return approvedRequests.stream()
+                .filter(request ->
+                        student.getCgpa() >= request.getMinCgpa())
+                .filter(request ->
+                        isBranchEligible(
+                                student.getBranch().name(),
+                                request.getEligibleBranches()))
+                .toList();
+    }
+
+    private boolean isBranchEligible(
+            String studentBranch,
+            String eligibleBranches) {
+
+        if (studentBranch == null || eligibleBranches == null) {
+            return false;
+        }
+
+        return java.util.Arrays.stream(eligibleBranches.split(","))
+                .map(String::trim)
+                .anyMatch(branch ->
+                        branch.equalsIgnoreCase(studentBranch));
+    }
+
 }

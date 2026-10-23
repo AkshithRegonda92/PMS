@@ -57,6 +57,27 @@ public class UserRepository
 
         },email);
 
-        return users == null ? null : users.get(0);
+        return users.isEmpty() ? null : users.get(0);
     }
+
+
+    public User findById(int userId) {
+        String sql = "SELECT * FROM users WHERE id = ?";
+
+        List<User> users = template.query(sql, (rs, rowNum) -> {
+            User user = new User();
+
+            user.setUserId(rs.getInt("id"));
+            user.setName(rs.getString("name"));
+            user.setEmail(rs.getString("email"));
+            user.setPassword_hash(rs.getString("password_hash"));
+            user.setRole(Role.valueOf(rs.getString("role")));
+            user.setEmail_verified(rs.getBoolean("email_verified"));
+
+            return user;
+        }, userId);
+
+        return users.isEmpty() ? null : users.get(0);
+    }
+
 }

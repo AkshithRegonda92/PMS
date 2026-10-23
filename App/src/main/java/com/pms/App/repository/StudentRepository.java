@@ -64,4 +64,35 @@ public class StudentRepository {
 
         return count != null && count > 0;
     }
+
+
+    public Student findStudentByUserId(int userId) {
+        String sql = "SELECT * FROM students WHERE id = ?";
+
+        return template.query(sql, rs -> {
+            if (rs.next()) {
+                Student student = new Student();
+
+                student.setUserId(rs.getInt("id"));
+                student.setRollNo(rs.getString("rollNo"));
+                student.setProgram(rs.getString("program"));
+                student.setBranch(
+                        com.pms.App.enums.Branch.valueOf(rs.getString("branch"))
+                );
+                student.setYearOfGraduation(
+                        rs.getInt("yearOfGraduation")
+                );
+                student.setCgpa(rs.getDouble("cgpa"));
+                student.setBacklogs(rs.getInt("backlogs"));
+                student.setSkills(rs.getString("skills"));
+                student.setResumePath(rs.getString("resumePath"));
+                student.setPlaced(rs.getBoolean("placed"));
+
+                return student;
+            }
+
+            return null;
+        }, userId);
+    }
+
 }

@@ -64,4 +64,10 @@ public class StudentService {
             return Result.NO_USER_FOUND;
         }
     }
+
+
+    public Student getStudentByUserId(int userId) {
+        return studentRepository.findStudentByUserId(userId);
+    }
+
 }

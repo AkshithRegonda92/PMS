@@ -109,4 +109,8 @@ public class Student extends User
         this.placed = placed;
         this.placementDetails = placementDetails;
     }
+
+    public Student() {
+        super();
+    }
 }

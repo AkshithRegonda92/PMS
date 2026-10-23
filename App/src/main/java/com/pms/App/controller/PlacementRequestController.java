@@ -90,4 +90,36 @@ public class PlacementRequestController {
 
         return ResponseEntity.ok(requests);
     }
+
+
+    @GetMapping("/approved")
+    public ResponseEntity<?> getApprovedRequests(HttpServletRequest httpRequest) {
+
+        HttpSession session = httpRequest.getSession(false);
+
+        if (session == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Please log in first."));
+        }
+
+        String role = (String) session.getAttribute("loggedInUserRole");
+
+        if (!"STUDENT".equals(role)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Only students can view approved placement requests."));
+        }
+
+        Object sessionUserId = session.getAttribute("loggedInUserId");
+
+        if (!(sessionUserId instanceof Integer)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Invalid user session."));
+        }
+
+        List<PlacementRequest> requests =
+                placementRequestService.getApprovedRequests((Integer) sessionUserId);
+
+        return ResponseEntity.ok(requests);
+    }
+
 }

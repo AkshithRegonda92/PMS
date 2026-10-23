@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import java.util.List;
 
 @Repository
 public class PlacementRequestRepository {
@@ -122,5 +123,36 @@ public class PlacementRequestRepository {
             return request;
         }, recruiterId);
     }
+
+
+    public List<PlacementRequest> findApprovedRequests() {
+        String sql = """
+        SELECT id, recruiter_id, company, job_role, salary, openings,
+               min_cgpa, eligible_branches, required_skills,
+               job_description, status
+        FROM placement_requests
+        WHERE status = ?
+        ORDER BY created_at DESC
+        """;
+
+        return template.query(sql, (rs, rowNum) -> {
+            PlacementRequest request = new PlacementRequest();
+
+            request.setId(rs.getInt("id"));
+            request.setRecruiterId(rs.getInt("recruiter_id"));
+            request.setCompany(rs.getString("company"));
+            request.setJobRole(rs.getString("job_role"));
+            request.setSalary(rs.getInt("salary"));
+            request.setOpenings(rs.getInt("openings"));
+            request.setMinCgpa(rs.getDouble("min_cgpa"));
+            request.setEligibleBranches(rs.getString("eligible_branches"));
+            request.setRequiredSkills(rs.getString("required_skills"));
+            request.setJobDescription(rs.getString("job_description"));
+            request.setStatus(rs.getString("status"));
+
+            return request;
+        }, "APPROVED");
+    }
+
 
 }

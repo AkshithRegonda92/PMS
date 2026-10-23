@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Officer Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="login-page">
+    <section class="login-card" style="max-width: 1000px;">
+        <div class="brand">
+            <div class="brand-mark">P</div>
+            <span>Placement Portal</span>
+        </div>
+
+        <div class="login-heading">
+            <h1>Placement Officer Dashboard</h1>
+            <p>Review recruiters' placement requests and manage approvals.</p>
+        </div>
+
+        <div id="officerRequestsContainer">
+            <p>Loading placement requests...</p>
+        </div>
+
+        <p id="officerMessage" class="message" role="alert"></p>
+
+        <button type="button" class="primary-button" id="refreshOfficerRequests">
+            Refresh Requests
+        </button>
+
+        <button type="button" class="primary-button" id="officerLogout">
+            Log out
+        </button>
+    </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/officer-dashboard.js"></script>
+</body>
+</html>
