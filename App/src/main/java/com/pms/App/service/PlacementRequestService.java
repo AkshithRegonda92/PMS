@@ -1,4 +1,3 @@
-
 package com.pms.App.service;
 
 import com.pms.App.exception.InvalidRecruiterRequestException;
@@ -6,9 +5,9 @@ import com.pms.App.model.PlacementRequest;
 import com.pms.App.model.Student;
 import com.pms.App.repository.PlacementRequestRepository;
 import com.pms.App.repository.RecruiterRepository;
+import com.pms.App.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.pms.App.repository.StudentRepository;
 
 import java.util.List;
 
@@ -56,84 +55,57 @@ public class PlacementRequestService {
         return request;
     }
 
+    public PlacementRequest getRequestById(int id) {
+        return placementRequestRepository.findById(id);
+    }
+
+    public void updatePendingRequest(int id, PlacementRequest request, int recruiterId) {
+        validateRequest(request);
+
+        int rows = placementRequestRepository.updateRequest(id, recruiterId, request);
+        if (rows == 0) {
+            throw new IllegalStateException("Only PENDING requests owned by you can be updated.");
+        }
+    }
+
+    public void deletePendingRequest(int id, int recruiterId) {
+        int rows = placementRequestRepository.deleteRequest(id, recruiterId);
+        if (rows == 0) {
+            throw new IllegalStateException("Only PENDING requests owned by you can be deleted.");
+        }
+    }
+
     private void validateRequest(PlacementRequest request) {
         if (request == null) {
-            throw new InvalidRecruiterRequestException(
-                    "Placement request details are required."
-            );
+            throw new InvalidRecruiterRequestException("Placement request details are required.");
         }
 
         if (isBlank(request.getCompany())) {
-            throw new InvalidRecruiterRequestException(
-                    "Company name is required."
-            );
+            throw new InvalidRecruiterRequestException("Company name is required.");
         }
 
         if (isBlank(request.getJobRole())) {
-            throw new InvalidRecruiterRequestException(
-                    "Job role is required."
-            );
+            throw new InvalidRecruiterRequestException("Job role is required.");
         }
 
         if (request.getSalary() <= 0) {
-            throw new InvalidRecruiterRequestException(
-                    "Salary must be greater than zero."
-            );
+            throw new InvalidRecruiterRequestException("Salary must be greater than zero.");
         }
 
         if (request.getOpenings() <= 0) {
-            throw new InvalidRecruiterRequestException(
-                    "Number of openings must be greater than zero."
-            );
+            throw new InvalidRecruiterRequestException("Number of openings must be greater than zero.");
         }
 
         if (request.getMinCgpa() < 0 || request.getMinCgpa() > 10) {
-            throw new InvalidRecruiterRequestException(
-                    "Minimum CGPA must be between 0 and 10."
-            );
+            throw new InvalidRecruiterRequestException("Minimum CGPA must be between 0 and 10.");
         }
 
         if (isBlank(request.getEligibleBranches())) {
-            throw new InvalidRecruiterRequestException(
-                    "Eligible branches are required."
-            );
+            throw new InvalidRecruiterRequestException("Eligible branches are required.");
         }
 
         if (isBlank(request.getJobDescription())) {
-            throw new InvalidRecruiterRequestException(
-                    "Job description is required."
-            );
-        }
-
-        if (request.getCompany().trim().length() > 100) {
-            throw new InvalidRecruiterRequestException(
-                    "Company name must not exceed 100 characters."
-            );
-        }
-
-        if (request.getJobRole().trim().length() > 100) {
-            throw new InvalidRecruiterRequestException(
-                    "Job role must not exceed 100 characters."
-            );
-        }
-
-        if (request.getEligibleBranches().trim().length() > 255) {
-            throw new InvalidRecruiterRequestException(
-                    "Eligible branches must not exceed 255 characters."
-            );
-        }
-
-        if (request.getRequiredSkills() != null
-                && request.getRequiredSkills().trim().length() > 500) {
-            throw new InvalidRecruiterRequestException(
-                    "Required skills must not exceed 500 characters."
-            );
-        }
-
-        if (request.getJobDescription().trim().length() > 65535) {
-            throw new InvalidRecruiterRequestException(
-                    "Job description is too long."
-            );
+            throw new InvalidRecruiterRequestException("Job description is required.");
         }
 
         request.setCompany(request.getCompany().trim());
@@ -151,7 +123,7 @@ public class PlacementRequestService {
         return isBlank(value) ? null : value.trim();
     }
 
-    public java.util.List<PlacementRequest> getAllRequests() {
+    public List<PlacementRequest> getAllRequests() {
         return placementRequestRepository.findAll();
     }
 
@@ -160,22 +132,18 @@ public class PlacementRequestService {
             throw new IllegalArgumentException("Invalid placement request ID.");
         }
 
-        if (status == null ||
-                (!status.equals("APPROVED") && !status.equals("REJECTED"))) {
-            throw new IllegalArgumentException(
-                    "Status must be APPROVED or REJECTED.");
+        if (status == null || (!status.equals("APPROVED") && !status.equals("REJECTED"))) {
+            throw new IllegalArgumentException("Status must be APPROVED or REJECTED.");
         }
 
-        int rowsUpdated =
-                placementRequestRepository.updateStatus(requestId, status);
+        int rowsUpdated = placementRequestRepository.updateStatus(requestId, status);
 
         if (rowsUpdated == 0) {
-            throw new IllegalArgumentException(
-                    "Placement request not found.");
+            throw new IllegalArgumentException("Placement request not found.");
         }
     }
 
-    public java.util.List<PlacementRequest> getMyRequests(int recruiterId) {
+    public List<PlacementRequest> getMyRequests(int recruiterId) {
         if (recruiterId <= 0) {
             throw new IllegalArgumentException("Invalid recruiter ID.");
         }
@@ -183,9 +151,7 @@ public class PlacementRequestService {
         return placementRequestRepository.findByRecruiterId(recruiterId);
     }
 
-
     public List<PlacementRequest> getApprovedRequests(int userId) {
-
         if (userId <= 0) {
             throw new IllegalArgumentException("Invalid student ID.");
         }
@@ -193,39 +159,28 @@ public class PlacementRequestService {
         Student student = studentRepository.findStudentByUserId(userId);
 
         if (student == null) {
-            throw new IllegalArgumentException(
-                    "Please complete your student profile first.");
+            throw new IllegalArgumentException("Please complete your student profile first.");
         }
 
         if (student.getBacklogs() > 0) {
             return List.of();
         }
 
-        List<PlacementRequest> approvedRequests =
-                placementRequestRepository.findApprovedRequests();
+        List<PlacementRequest> approvedRequests = placementRequestRepository.findApprovedRequests();
 
         return approvedRequests.stream()
-                .filter(request ->
-                        student.getCgpa() >= request.getMinCgpa())
-                .filter(request ->
-                        isBranchEligible(
-                                student.getBranch().name(),
-                                request.getEligibleBranches()))
+                .filter(request -> student.getCgpa() >= request.getMinCgpa())
+                .filter(request -> isBranchEligible(student.getBranch().name(), request.getEligibleBranches()))
                 .toList();
     }
 
-    private boolean isBranchEligible(
-            String studentBranch,
-            String eligibleBranches) {
-
+    private boolean isBranchEligible(String studentBranch, String eligibleBranches) {
         if (studentBranch == null || eligibleBranches == null) {
             return false;
         }
 
         return java.util.Arrays.stream(eligibleBranches.split(","))
                 .map(String::trim)
-                .anyMatch(branch ->
-                        branch.equalsIgnoreCase(studentBranch));
+                .anyMatch(branch -> branch.equalsIgnoreCase(studentBranch));
     }
-
 }

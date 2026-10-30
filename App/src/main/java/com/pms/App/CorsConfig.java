@@ -1,30 +1,35 @@
-
 package com.pms.App;
 
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-@Configuration
-public class CorsConfig {
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
-    @Bean
-    public WebMvcConfigurer corsConfigurer() {
-        return new WebMvcConfigurer() {
-            @Override
-            public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**")
-                        .allowedOrigins(
-                                "http://127.0.0.1:63342",
-                                "http://localhost:63342"
-                        )
-                        .allowedMethods(
-                                "GET", "POST", "PUT", "DELETE", "OPTIONS"
-                        )
-                        .allowedHeaders("*")
-                        .allowCredentials(true);
-            }
-        };
+@Configuration
+public class CorsConfig implements WebMvcConfigurer {
+
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/**")
+                .allowedOriginPatterns("*")
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
+                .allowedHeaders("*")
+                .allowCredentials(true);
+    }
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // Serve frontend files directly from frontend directory
+        Path frontendPath = Paths.get("frontend").toAbsolutePath();
+        registry.addResourceHandler("/**")
+                .addResourceLocations("file:" + frontendPath.toString() + "/", "classpath:/static/");
+
+        // Serve uploaded resumes securely
+        Path uploadPath = Paths.get("uploads").toAbsolutePath();
+        registry.addResourceHandler("/uploads/**")
+                .addResourceLocations("file:" + uploadPath.toString() + "/");
     }
 }

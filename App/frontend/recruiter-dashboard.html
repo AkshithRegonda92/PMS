@@ -1,56 +1,180 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recruiter Dashboard | Placement Portal</title>
+    <title>Recruiter Dashboard - Placement Portal</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main class="login-page">
-    <section class="login-card">
-        <div class="brand">
-            <div class="brand-mark">P</div>
-            <span>Placement Portal</span>
-        </div>
 
-        <div class="login-heading">
-            <h1>Recruiter Dashboard</h1>
-            <p>Welcome to your placement management workspace.</p>
-        </div>
+<!-- Navbar -->
+<header class="navbar">
+    <a href="recruiter-dashboard.html" class="nav-brand">
+        <div class="brand-badge">P</div>
+        <span>Placement Portal | Recruiter</span>
+    </a>
+    <div class="nav-right">
+        <span class="user-badge" id="navRecruiterName">Loading...</span>
+        <button class="nav-logout-btn" id="logoutBtn">Log out</button>
+    </div>
+</header>
 
+<!-- Main Container -->
+<main class="dashboard-container">
+    <div class="header-banner">
         <div>
-            <h3>Manage your placement requests</h3>
-            <p>Submit a request to hire eligible students and track its approval status.</p>
+            <h1 id="recruiterWelcomeHeading">Welcome, Recruiter</h1>
+            <p>Submit hiring requirements, view approved requests, and shortlist eligible campus talent.</p>
         </div>
+        <div id="companyBadge"></div>
+    </div>
 
-        <button
-                type="button"
-                class="primary-button"
-                onclick="window.location.href='placement-request.html'">
-            Submit Placement Request
-        </button>
+    <!-- Alert / Notification -->
+    <div id="dashboardAlert" class="alert"></div>
 
-        <button
-                type="button"
-                class="primary-button"
-                onclick="window.location.href='my-requests.html'">
-            Track My Requests
-        </button>
+    <!-- Tabs Navigation -->
+    <nav class="tab-navigation">
+        <button class="tab-btn active" data-tab="myRequestsTab">My Recruitment Requests</button>
+        <button class="tab-btn" data-tab="submitRequestTab">Submit New Request</button>
+        <button class="tab-btn" data-tab="companyProfileTab">Company Profile</button>
+    </nav>
 
-        <button
-                type="button"
-                class="primary-button"
-                id="logoutButton">
-            Log out
-        </button>
-
-        <p id="dashboardMessage" class="message" role="alert"></p>
+    <!-- Tab 1: My Recruitment Requests & Candidate Shortlisting -->
+    <section id="myRequestsTab" class="tab-pane active">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Submitted Recruitment Requests</h2>
+                <button class="btn btn-outline btn-sm" id="refreshRequestsBtn">Refresh</button>
+            </div>
+            <div id="requestsListContainer">
+                <p style="color: var(--slate-500);">Loading your recruitment requests...</p>
+            </div>
+        </div>
     </section>
 
-    <footer>Placement Management System</footer>
+    <!-- Tab 2: Submit New Request -->
+    <section id="submitRequestTab" class="tab-pane">
+        <div class="card" style="max-width: 800px; margin: 0 auto;">
+            <h2 class="card-title" style="margin-bottom: 16px;">Submit Campus Hiring Request</h2>
+            <p style="font-size: 13px; color: var(--slate-600); margin-bottom: 20px;">
+                Submit your role criteria. Once reviewed and approved by the Placement Officer, a campus placement drive will be scheduled and eligible candidates will become available for shortlisting.
+            </p>
+
+            <form id="newRequestForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="reqCompany">Company Name</label>
+                        <input type="text" id="reqCompany" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reqJobRole">Job Role / Title</label>
+                        <input type="text" id="reqJobRole" placeholder="e.g. Software Engineer" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reqSalary">Annual CTC / Salary (₹ INR)</label>
+                        <input type="number" id="reqSalary" min="100000" placeholder="e.g. 1800000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reqOpenings">Estimated Openings</label>
+                        <input type="number" id="reqOpenings" min="1" placeholder="e.g. 5" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reqMinCgpa">Minimum CGPA (0 - 10.0)</label>
+                        <input type="number" id="reqMinCgpa" step="0.01" min="0" max="10" placeholder="e.g. 7.50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reqBranches">Eligible Branches (Comma-separated)</label>
+                        <input type="text" id="reqBranches" placeholder="e.g. CSE, ECE, EEE" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="reqSkills">Required Skills</label>
+                        <input type="text" id="reqSkills" placeholder="e.g. Java, Python, SQL, Data Structures, System Design">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="reqDescription">Job Description & Hiring Process</label>
+                        <textarea id="reqDescription" rows="4" placeholder="Detail role responsibilities, qualifications, and selection stages..." required></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="submitRequestBtn" style="margin-top: 12px;">
+                    Submit Recruitment Request
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Tab 3: Company Profile -->
+    <section id="companyProfileTab" class="tab-pane">
+        <div class="card" style="max-width: 700px; margin: 0 auto;">
+            <h2 class="card-title" style="margin-bottom: 16px;">Recruiter & Company Profile</h2>
+            <form id="recruiterProfileForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="compName">Company Name</label>
+                        <input type="text" id="compName" placeholder="e.g. Google India" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="compDesignation">Your Designation</label>
+                        <input type="text" id="compDesignation" placeholder="e.g. Talent Acquisition Lead" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="compPhone">Contact Phone Number</label>
+                        <input type="tel" id="compPhone" placeholder="e.g. 9876543210" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="compWebsite">Company Website</label>
+                        <input type="url" id="compWebsite" placeholder="https://company.com">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="compAddress">Office Address / Location</label>
+                        <input type="text" id="compAddress" placeholder="e.g. Cyber City, Hyderabad">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-blue" style="margin-top: 12px;">Save Company Profile</button>
+            </form>
+        </div>
+    </section>
 </main>
+
+<!-- Modal: Eligible Students / Candidate Shortlisting -->
+<div class="modal-overlay" id="candidatesModal">
+    <div class="modal-card" style="max-width: 880px;">
+        <div class="modal-header">
+            <div>
+                <h3 id="modalTitle">Eligible Candidates</h3>
+                <p id="modalSubtitle" style="font-size: 13px; color: var(--slate-500); margin: 4px 0 0;"></p>
+            </div>
+            <button class="modal-close" id="closeCandidatesModalBtn">&times;</button>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+            <button class="btn btn-sm btn-outline active-modal-filter" id="filterAllEligibleBtn">Eligible Students</button>
+            <button class="btn btn-sm btn-outline" id="filterShortlistedBtn">My Shortlist</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Name</th>
+                    <th>Branch</th>
+                    <th>CGPA</th>
+                    <th>Backlogs</th>
+                    <th>Skills</th>
+                    <th>Resume</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody id="candidatesTableBody">
+                <tr><td colspan="8" style="text-align: center; color: var(--slate-500);">Loading students...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer>Placement Management System &copy; 2026</footer>
 
 <script src="js/api.js"></script>
 <script src="js/recruiter-dashboard.js"></script>

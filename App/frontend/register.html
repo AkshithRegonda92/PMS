@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Placement Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="auth-page">
+    <section class="auth-card" style="max-width: 480px;">
+        <div class="auth-header">
+            <div class="brand-badge" style="margin: 0 auto 12px; width: 44px; height: 44px; font-size: 22px;">P</div>
+            <h1>Create Account</h1>
+            <p>Register as a Student, Recruiter, or Placement Officer</p>
+        </div>
+
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" placeholder="John Doe" required>
+            </div>
+
+            <div class="form-group">
+                <label for="role">Register As</label>
+                <select id="role" required>
+                    <option value="STUDENT">Student</option>
+                    <option value="RECRUITER">Company Recruiter</option>
+                    <option value="OFFICER">Placement Officer</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="email" id="email" placeholder="you@pms.edu" required style="flex: 1;">
+                    <button type="button" id="sendOtpBtn" class="btn btn-outline" style="white-space: nowrap;">
+                        Send OTP
+                    </button>
+                </div>
+                <small id="otpHint" style="display: none; color: var(--slate-500); margin-top: 4px; font-size: 12px;"></small>
+            </div>
+
+            <div class="form-group" id="otpGroup" style="display: none;">
+                <label for="otp">Enter 6-Digit Verification OTP</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="otp" placeholder="123456" maxlength="6" style="flex: 1; letter-spacing: 2px;">
+                    <button type="button" id="verifyOtpBtn" class="btn btn-blue" style="white-space: nowrap;">
+                        Verify OTP
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Create Password</label>
+                <input type="password" id="password" placeholder="At least 6 characters" required minlength="6">
+            </div>
+
+            <div id="registerAlert" class="alert"></div>
+
+            <button type="submit" id="submitRegisterBtn" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px; margin-top: 8px;" disabled>
+                Complete Registration
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Already have an account? <a href="index.html">Sign in here</a>
+        </div>
+    </section>
+
+    <footer>Placement Management System &copy; 2026</footer>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/register.js"></script>
+</body>
+</html>

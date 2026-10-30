@@ -1,4 +1,3 @@
-
 package com.pms.App.repository;
 
 import com.pms.App.model.PlacementRequest;
@@ -56,18 +55,10 @@ public class PlacementRequestRepository {
         return rows;
     }
 
-    public java.util.List<PlacementRequest> findAll() {
-        String sql = """
-            SELECT id, recruiter_id, company, job_role, salary, openings,
-                   min_cgpa, eligible_branches, required_skills,
-                   job_description, status
-            FROM placement_requests
-            ORDER BY created_at DESC
-            """;
-
-        return template.query(sql, (rs, rowNum) -> {
+    public PlacementRequest findById(int id) {
+        String sql = "SELECT * FROM placement_requests WHERE id = ?";
+        List<PlacementRequest> list = template.query(sql, (rs, rowNum) -> {
             PlacementRequest request = new PlacementRequest();
-
             request.setId(rs.getInt("id"));
             request.setRecruiterId(rs.getInt("recruiter_id"));
             request.setCompany(rs.getString("company"));
@@ -79,7 +70,34 @@ public class PlacementRequestRepository {
             request.setRequiredSkills(rs.getString("required_skills"));
             request.setJobDescription(rs.getString("job_description"));
             request.setStatus(rs.getString("status"));
+            return request;
+        }, id);
 
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    public List<PlacementRequest> findAll() {
+        String sql = """
+            SELECT id, recruiter_id, company, job_role, salary, openings,
+                   min_cgpa, eligible_branches, required_skills,
+                   job_description, status
+            FROM placement_requests
+            ORDER BY created_at DESC
+            """;
+
+        return template.query(sql, (rs, rowNum) -> {
+            PlacementRequest request = new PlacementRequest();
+            request.setId(rs.getInt("id"));
+            request.setRecruiterId(rs.getInt("recruiter_id"));
+            request.setCompany(rs.getString("company"));
+            request.setJobRole(rs.getString("job_role"));
+            request.setSalary(rs.getInt("salary"));
+            request.setOpenings(rs.getInt("openings"));
+            request.setMinCgpa(rs.getDouble("min_cgpa"));
+            request.setEligibleBranches(rs.getString("eligible_branches"));
+            request.setRequiredSkills(rs.getString("required_skills"));
+            request.setJobDescription(rs.getString("job_description"));
+            request.setStatus(rs.getString("status"));
             return request;
         });
     }
@@ -94,8 +112,7 @@ public class PlacementRequestRepository {
         return template.update(sql, status, requestId);
     }
 
-
-    public java.util.List<PlacementRequest> findByRecruiterId(int recruiterId) {
+    public List<PlacementRequest> findByRecruiterId(int recruiterId) {
         String sql = """
             SELECT id, recruiter_id, company, job_role, salary, openings,
                    min_cgpa, eligible_branches, required_skills,
@@ -107,7 +124,6 @@ public class PlacementRequestRepository {
 
         return template.query(sql, (rs, rowNum) -> {
             PlacementRequest request = new PlacementRequest();
-
             request.setId(rs.getInt("id"));
             request.setRecruiterId(rs.getInt("recruiter_id"));
             request.setCompany(rs.getString("company"));
@@ -119,25 +135,22 @@ public class PlacementRequestRepository {
             request.setRequiredSkills(rs.getString("required_skills"));
             request.setJobDescription(rs.getString("job_description"));
             request.setStatus(rs.getString("status"));
-
             return request;
         }, recruiterId);
     }
 
-
     public List<PlacementRequest> findApprovedRequests() {
         String sql = """
-        SELECT id, recruiter_id, company, job_role, salary, openings,
-               min_cgpa, eligible_branches, required_skills,
-               job_description, status
-        FROM placement_requests
-        WHERE status = ?
-        ORDER BY created_at DESC
-        """;
+            SELECT id, recruiter_id, company, job_role, salary, openings,
+                   min_cgpa, eligible_branches, required_skills,
+                   job_description, status
+            FROM placement_requests
+            WHERE status = ?
+            ORDER BY created_at DESC
+            """;
 
         return template.query(sql, (rs, rowNum) -> {
             PlacementRequest request = new PlacementRequest();
-
             request.setId(rs.getInt("id"));
             request.setRecruiterId(rs.getInt("recruiter_id"));
             request.setCompany(rs.getString("company"));
@@ -149,10 +162,33 @@ public class PlacementRequestRepository {
             request.setRequiredSkills(rs.getString("required_skills"));
             request.setJobDescription(rs.getString("job_description"));
             request.setStatus(rs.getString("status"));
-
             return request;
         }, "APPROVED");
     }
 
+    public int updateRequest(int id, int recruiterId, PlacementRequest request) {
+        String sql = """
+            UPDATE placement_requests
+            SET company = ?, job_role = ?, salary = ?, openings = ?,
+                min_cgpa = ?, eligible_branches = ?, required_skills = ?,
+                job_description = ?
+            WHERE id = ? AND recruiter_id = ? AND status = 'PENDING'
+            """;
 
+        return template.update(sql,
+                request.getCompany(),
+                request.getJobRole(),
+                request.getSalary(),
+                request.getOpenings(),
+                request.getMinCgpa(),
+                request.getEligibleBranches(),
+                request.getRequiredSkills(),
+                request.getJobDescription(),
+                id, recruiterId);
+    }
+
+    public int deleteRequest(int id, int recruiterId) {
+        String sql = "DELETE FROM placement_requests WHERE id = ? AND recruiter_id = ? AND status = 'PENDING'";
+        return template.update(sql, id, recruiterId);
+    }
 }
