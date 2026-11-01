@@ -1,5 +1,5 @@
 // Placement Portal API Client
-const API_BASE_URL = window.location.port === "8080" ? "" : "http://localhost:8080";
+const API_BASE_URL = "";
 
 async function apiRequest(path, options = {}) {
     const isFormData = options.body instanceof FormData;
