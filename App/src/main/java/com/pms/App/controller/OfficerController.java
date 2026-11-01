@@ -164,7 +164,7 @@ public class OfficerController {
     public ResponseEntity<?> updateApplicationStatus(
             @PathVariable long applicationId,
             @RequestBody Map<String, String> body,
-            HttpServletRequest httpRequest) {
+            HttpServletRequest httpRequest){
 
         if (!isOfficer(httpRequest)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)

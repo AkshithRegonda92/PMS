@@ -44,7 +44,7 @@ public class PlacementDriveRepository {
     }
 
     public List<PlacementDrive> getAllDrives(){
-        String sql = "SELECT * FROM placement_drives ORDER BY created_at DESC" ;
+        String sql = "SELECT * FROM placement_drives ORDER BY created_at DESC";
 
         return template.query(sql, (rs, rowNum) -> {
             PlacementDrive drive = new PlacementDrive();
@@ -161,6 +161,9 @@ public class PlacementDriveRepository {
             AND UPPER(status) = 'OPEN'
             ORDER BY application_deadline ASC
             """;
+
+        //removes the extra spaces, checks for the branch in the eligible department string, looks for a pattern, or if all departments are eligible..
+
 
         String branchPattern = "%" + branch + "%";
 
