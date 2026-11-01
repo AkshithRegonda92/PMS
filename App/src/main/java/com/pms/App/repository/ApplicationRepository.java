@@ -153,6 +153,37 @@ public class ApplicationRepository {
         return template.update(sql, status, applicationId);
     }
 
+    public int bulkUpdateStatus(List<Long> applicationIds, String status) {
+        if (applicationIds == null || applicationIds.isEmpty()) return 0;
+        String inSql = String.join(",", java.util.Collections.nCopies(applicationIds.size(), "?"));
+        String sql = "UPDATE placement_applications SET status = ? WHERE application_id IN (" + inSql + ")";
+        List<Object> params = new ArrayList<>();
+        params.add(status);
+        params.addAll(applicationIds);
+        return template.update(sql, params.toArray());
+    }
+
+    public int syncRecruiterShortlistForDrive(Long driveId) {
+        if (driveId != null && driveId > 0) {
+            String sql = """
+                UPDATE placement_applications pa
+                JOIN placement_drives pd ON pa.drive_id = pd.drive_id
+                JOIN shortlisted_students ss ON ss.student_id = pa.student_id AND ss.request_id = pd.request_id
+                SET pa.status = 'SHORTLISTED'
+                WHERE pa.drive_id = ?
+                """;
+            return template.update(sql, driveId);
+        } else {
+            String sql = """
+                UPDATE placement_applications pa
+                JOIN placement_drives pd ON pa.drive_id = pd.drive_id
+                JOIN shortlisted_students ss ON ss.student_id = pa.student_id AND ss.request_id = pd.request_id
+                SET pa.status = 'SHORTLISTED'
+                """;
+            return template.update(sql);
+        }
+    }
+
     public void recordPlacement(int studentId, String companyName, String jobRole, double salaryLpa, int placedYear, Long driveId) {
         String sql = """
             INSERT INTO student_placements

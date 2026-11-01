@@ -25,7 +25,7 @@ loginForm.addEventListener("submit", async function (event) {
             window.location.href = "recruiter-dashboard.html";
         } else if (role === "OFFICER") {
             window.location.href = "officer-dashboard.html";
-        } else if (role === "STUDENT") {
+        } else if (role === "STUDENT"){
             window.location.href = "student-dashboard.html";
         } else {
             window.location.href = "student-dashboard.html";

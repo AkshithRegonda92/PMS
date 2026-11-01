@@ -1,6 +1,7 @@
 let currentUser = null;
 let allDrivesCache = [];
 let allApplicationsCache = [];
+const selectedAppIds = new Set();
 
 document.addEventListener("DOMContentLoaded", async () => {
     currentUser = await checkAuth("OFFICER");
@@ -201,6 +202,15 @@ async function loadDrives() {
 
     try {
         allDrivesCache = await apiRequest("/api/placement-drives");
+
+        // Populate Applications drive filter
+        const appDriveSelect = document.getElementById("appDriveFilter");
+        if (appDriveSelect) {
+            const currentVal = appDriveSelect.value;
+            appDriveSelect.innerHTML = `<option value="0">All Placement Drives</option>` +
+                allDrivesCache.map(d => `<option value="${d.driveId}" ${currentVal == d.driveId ? 'selected' : ''}>#${d.driveId} - ${escapeHtml(d.companyName)} (${escapeHtml(d.jobRole)})</option>`).join("");
+        }
+
         if (!Array.isArray(allDrivesCache) || allDrivesCache.length === 0) {
             tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--slate-500); padding: 20px;">No placement drives created yet.</td></tr>`;
             return;
@@ -383,15 +393,18 @@ async function loadApplications() {
     const tbody = document.getElementById("applicationsTableBody");
     const status = document.getElementById("appStatusFilter").value;
     const search = document.getElementById("appSearchInput").value.trim();
+    const driveId = document.getElementById("appDriveFilter") ? document.getElementById("appDriveFilter").value : "0";
 
     const params = new URLSearchParams();
+    if (driveId && driveId !== "0") params.append("driveId", driveId);
     if (status && status !== "ALL") params.append("status", status);
     if (search) params.append("search", search);
 
     try {
         allApplicationsCache = await apiRequest(`/officer/applications?${params.toString()}`);
         if (!Array.isArray(allApplicationsCache) || allApplicationsCache.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--slate-500); padding: 24px;">No student applications found.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: var(--slate-500); padding: 24px;">No student applications found.</td></tr>`;
+            updateSelectedAppsCount();
             return;
         }
 
@@ -401,8 +414,13 @@ async function loadApplications() {
             if (app.status === "SELECTED") badgeClass = "badge-selected";
             if (app.status === "REJECTED") badgeClass = "badge-rejected";
 
+            const isChecked = selectedAppIds.has(app.applicationId);
+
             return `
                 <tr>
+                    <td style="text-align: center;">
+                        <input type="checkbox" class="app-row-checkbox" value="${app.applicationId}" ${isChecked ? 'checked' : ''} style="cursor: pointer;">
+                    </td>
                     <td><strong>#${app.applicationId}</strong></td>
                     <td><strong>${escapeHtml(app.studentName)}</strong></td>
                     <td>${escapeHtml(app.studentRollNo || 'N/A')}</td>
@@ -429,6 +447,28 @@ async function loadApplications() {
                 </tr>
             `;
         }).join("");
+
+        // Wire Select-All Checkbox
+        const selectAllCheckbox = document.getElementById("selectAllAppsCheckbox");
+        if (selectAllCheckbox) {
+            selectAllCheckbox.checked = allApplicationsCache.length > 0 && allApplicationsCache.every(a => selectedAppIds.has(a.applicationId));
+        }
+
+        // Wire Individual Checkboxes
+        document.querySelectorAll(".app-row-checkbox").forEach(cb => {
+            cb.addEventListener("change", () => {
+                const appId = parseInt(cb.value, 10);
+                if (cb.checked) {
+                    selectedAppIds.add(appId);
+                } else {
+                    selectedAppIds.delete(appId);
+                }
+                updateSelectedAppsCount();
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = allApplicationsCache.every(a => selectedAppIds.has(a.applicationId));
+                }
+            });
+        });
 
         // Wire Status Change dropdowns
         document.querySelectorAll(".change-app-status-select").forEach(select => {
@@ -457,12 +497,116 @@ async function loadApplications() {
                 }
             });
         });
+
+        updateSelectedAppsCount();
     } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--danger);">${escapeHtml(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: var(--danger);">${escapeHtml(err.message)}</td></tr>`;
     }
 }
 
+function updateSelectedAppsCount() {
+    const countEl = document.getElementById("selectedAppsCount");
+    if (countEl) countEl.textContent = selectedAppIds.size;
+}
+
+// Wire Select All Checkbox Click
+const selectAllCb = document.getElementById("selectAllAppsCheckbox");
+if (selectAllCb) {
+    selectAllCb.addEventListener("change", (e) => {
+        const isChecked = e.target.checked;
+        allApplicationsCache.forEach(app => {
+            if (isChecked) {
+                selectedAppIds.add(app.applicationId);
+            } else {
+                selectedAppIds.delete(app.applicationId);
+            }
+        });
+        document.querySelectorAll(".app-row-checkbox").forEach(cb => cb.checked = isChecked);
+        updateSelectedAppsCount();
+    });
+}
+
+// Wire 1-Click Bulk Status Buttons
+document.querySelectorAll(".bulk-status-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+        if (selectedAppIds.size === 0) {
+            showAlert("Please select at least one application using the checkboxes.", "info");
+            return;
+        }
+
+        const newStatus = btn.getAttribute("data-status");
+
+        if (newStatus === "SELECTED") {
+            if (!confirm(`Marking ${selectedAppIds.size} applications as SELECTED will officially record these students as PLACED with company offer. Confirm?`)) {
+                return;
+            }
+        } else {
+            if (!confirm(`Update ${selectedAppIds.size} selected applications to ${newStatus}?`)) {
+                return;
+            }
+        }
+
+        btn.disabled = true;
+        try {
+            const res = await apiRequest("/officer/applications/bulk-status", {
+                method: "PUT",
+                body: JSON.stringify({
+                    applicationIds: Array.from(selectedAppIds),
+                    status: newStatus
+                })
+            });
+
+            showAlert(res.message || `${selectedAppIds.size} applications updated to ${newStatus}.`, "success");
+            selectedAppIds.clear();
+            const selectAll = document.getElementById("selectAllAppsCheckbox");
+            if (selectAll) selectAll.checked = false;
+
+            await loadApplications();
+            await loadStatistics();
+        } catch (err) {
+            showAlert(err.message, "error");
+        } finally {
+            btn.disabled = false;
+        }
+    });
+});
+
+// Wire 1-Click Sync Recruiter Shortlist Button
+const syncShortlistBtn = document.getElementById("syncShortlistBtn");
+if (syncShortlistBtn) {
+    syncShortlistBtn.addEventListener("click", async () => {
+        const driveId = document.getElementById("appDriveFilter") ? document.getElementById("appDriveFilter").value : "0";
+        const driveParam = driveId && driveId !== "0" ? `?driveId=${driveId}` : "";
+        const promptMsg = driveId && driveId !== "0"
+            ? `Sync recruiter candidate shortlists for Drive #${driveId} and mark all their applications as SHORTLISTED?`
+            : "Sync recruiter candidate shortlists across all drives and mark all their applications as SHORTLISTED?";
+
+        if (!confirm(promptMsg)) return;
+
+        syncShortlistBtn.disabled = true;
+        syncShortlistBtn.textContent = "Syncing...";
+
+        try {
+            const res = await apiRequest(`/officer/applications/sync-shortlist${driveParam}`, {
+                method: "POST"
+            });
+
+            showAlert(res.message || "Shortlist synced successfully!", "success");
+            await loadApplications();
+            await loadStatistics();
+        } catch (err) {
+            showAlert(err.message, "error");
+        } finally {
+            syncShortlistBtn.disabled = false;
+            syncShortlistBtn.textContent = "⚡ Sync Recruiter Shortlist";
+        }
+    });
+}
+
 document.getElementById("appStatusFilter").addEventListener("change", loadApplications);
+if (document.getElementById("appDriveFilter")) {
+    document.getElementById("appDriveFilter").addEventListener("change", loadApplications);
+}
 document.getElementById("appSearchInput").addEventListener("input", () => {
     clearTimeout(window.appSearchDebounce);
     window.appSearchDebounce = setTimeout(loadApplications, 300);

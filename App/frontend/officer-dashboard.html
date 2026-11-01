@@ -92,8 +92,16 @@
     <section id="applicationsTab" class="tab-pane">
         <div class="card">
             <div class="card-header">
-                <h2 class="card-title">Application Management</h2>
+                <div>
+                    <h2 class="card-title">Application Management</h2>
+                    <p style="font-size: 13px; color: var(--slate-500); margin: 2px 0 0;">
+                        Manage candidate statuses individually or use 1-click bulk operations.
+                    </p>
+                </div>
                 <div class="filter-bar" style="margin-bottom: 0;">
+                    <select id="appDriveFilter" style="width: auto;">
+                        <option value="0">All Placement Drives</option>
+                    </select>
                     <select id="appStatusFilter" style="width: auto;">
                         <option value="ALL">All Statuses</option>
                         <option value="APPLIED">APPLIED</option>
@@ -101,8 +109,34 @@
                         <option value="SELECTED">SELECTED</option>
                         <option value="REJECTED">REJECTED</option>
                     </select>
-                    <input type="text" id="appSearchInput" placeholder="Search student or company..." style="width: 220px;">
+                    <input type="text" id="appSearchInput" placeholder="Search student or company..." style="width: 200px;">
+                    <button class="btn btn-blue btn-sm" id="syncShortlistBtn" title="Automatically set status to SHORTLISTED for all students on the recruiter's shortlist">
+                        ⚡ Sync Recruiter Shortlist
+                    </button>
                     <button class="btn btn-outline btn-sm" id="refreshAppsBtn">Refresh</button>
+                </div>
+            </div>
+
+            <!-- 1-Click Bulk Actions Bar -->
+            <div id="bulkActionsBar" style="display: flex; align-items: center; justify-content: space-between; background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: var(--radius-sm); padding: 10px 16px; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                <div style="font-size: 13px; font-weight: 600; color: var(--primary); display: flex; align-items: center; gap: 8px;">
+                    <span>Selection:</span>
+                    <strong id="selectedAppsCount">0</strong> applications selected
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <span style="font-size: 12px; color: var(--slate-600); font-weight: 600;">1-Click Bulk Change:</span>
+                    <button type="button" class="btn btn-sm btn-outline bulk-status-btn" data-status="SHORTLISTED" style="color: var(--primary); border-color: var(--primary-border); background: #ffffff;">
+                        ✓ Mark Shortlisted
+                    </button>
+                    <button type="button" class="btn btn-sm btn-success bulk-status-btn" data-status="SELECTED">
+                        🎉 Mark Selected (Place)
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger bulk-status-btn" data-status="REJECTED">
+                        ✗ Mark Rejected
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline bulk-status-btn" data-status="APPLIED" style="background: #ffffff;">
+                        Reset to Applied
+                    </button>
                 </div>
             </div>
 
@@ -110,6 +144,9 @@
                 <table class="data-table">
                     <thead>
                     <tr>
+                        <th style="width: 40px; text-align: center;">
+                            <input type="checkbox" id="selectAllAppsCheckbox" title="Select all applications" style="cursor: pointer;">
+                        </th>
                         <th>App ID</th>
                         <th>Student Name</th>
                         <th>Roll No</th>
@@ -123,7 +160,7 @@
                     </tr>
                     </thead>
                     <tbody id="applicationsTableBody">
-                    <tr><td colspan="10" style="text-align: center; color: var(--slate-500);">Loading applications...</td></tr>
+                    <tr><td colspan="11" style="text-align: center; color: var(--slate-500);">Loading applications...</td></tr>
                     </tbody>
                 </table>
             </div>

@@ -184,6 +184,60 @@ public class OfficerController {
         }
     }
 
+    @PutMapping("/applications/bulk-status")
+    public ResponseEntity<?> bulkUpdateApplicationStatus(
+            @RequestBody Map<String, Object> body,
+            HttpServletRequest httpRequest) {
+
+        if (!isOfficer(httpRequest)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Only placement officers can update application status."));
+        }
+
+        List<?> rawIds = (List<?>) body.get("applicationIds");
+        String status = (String) body.get("status");
+
+        if (rawIds == null || rawIds.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "No application IDs provided."));
+        }
+
+        List<Long> applicationIds = rawIds.stream()
+                .map(id -> Long.valueOf(id.toString()))
+                .toList();
+
+        try {
+            int count = applicationService.bulkUpdateStatus(applicationIds, status);
+            return ResponseEntity.ok(Map.of(
+                    "message", count + " applications updated to " + status + " successfully.",
+                    "count", count,
+                    "status", status
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/applications/sync-shortlist")
+    public ResponseEntity<?> syncRecruiterShortlist(
+            @RequestParam(required = false) Long driveId,
+            HttpServletRequest httpRequest) {
+
+        if (!isOfficer(httpRequest)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Only placement officers can sync shortlists."));
+        }
+
+        try {
+            int count = applicationService.syncRecruiterShortlist(driveId);
+            return ResponseEntity.ok(Map.of(
+                    "message", count + " applications updated to SHORTLISTED based on recruiter candidate shortlists.",
+                    "count", count
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
+        }
+    }
+
     @GetMapping("/students")
     public ResponseEntity<?> searchStudents(
             @RequestParam(required = false) String query,

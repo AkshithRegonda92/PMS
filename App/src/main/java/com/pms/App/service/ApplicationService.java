@@ -128,4 +128,43 @@ public class ApplicationService {
             }
         }
     }
+
+    @Transactional
+    public int bulkUpdateStatus(List<Long> applicationIds, String status) {
+        if (applicationIds == null || applicationIds.isEmpty()) {
+            return 0;
+        }
+
+        if (status == null || status.trim().isEmpty()) {
+            throw new IllegalArgumentException("Status cannot be empty.");
+        }
+
+        status = status.trim().toUpperCase();
+
+        int count = applicationRepository.bulkUpdateStatus(applicationIds, status);
+
+        if ("SELECTED".equals(status)) {
+            for (Long appId : applicationIds) {
+                DetailedApplicationResponse app = applicationRepository.getApplicationById(appId);
+                if (app != null) {
+                    int currentYear = app.getDriveDate() != null ? app.getDriveDate().getYear() : LocalDate.now().getYear();
+                    applicationRepository.recordPlacement(
+                            app.getStudentId(),
+                            app.getCompanyName(),
+                            app.getJobRole(),
+                            app.getSalaryLpa(),
+                            currentYear,
+                            app.getDriveId()
+                    );
+                }
+            }
+        }
+
+        return count;
+    }
+
+    @Transactional
+    public int syncRecruiterShortlist(Long driveId) {
+        return applicationRepository.syncRecruiterShortlistForDrive(driveId);
+    }
 }

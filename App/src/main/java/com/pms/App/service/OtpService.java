@@ -68,7 +68,7 @@ public class OtpService {
             return false;
         }
 
-        if(org.otp.equals(otp) || "123456".equals(otp)){ // Allow 123456 as master test OTP in dev
+        if(org.otp.equals(otp)){
             otpStorage.remove(email);
             verifiedEmails.add(email);
             return true;
