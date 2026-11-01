@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Officer Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<header class="navbar">
+    <a href="officer-dashboard.html" class="nav-brand">
+        <div class="brand-badge">P</div>
+        <span>Placement Portal | Officer</span>
+    </a>
+    <div class="nav-right">
+        <span class="user-badge" id="navOfficerName">Loading...</span>
+        <button class="nav-logout-btn" id="logoutBtn">Log out</button>
+    </div>
+</header>
+
+<!-- Main Container -->
+<main class="dashboard-container">
+    <div class="header-banner">
+        <div>
+            <h1>Placement Officer Portal</h1>
+            <p>Administer recruitment requests, campus drives, student applications, candidate directory, and placement analytics.</p>
+        </div>
+        <div>
+            <button class="btn btn-primary" id="openNewDriveModalBtn">+ Create Placement Drive</button>
+        </div>
+    </div>
+
+    <!-- Alert / Notification -->
+    <div id="dashboardAlert" class="alert"></div>
+
+    <!-- Tabs Navigation -->
+    <nav class="tab-navigation">
+        <button class="tab-btn active" data-tab="requestsTab">Recruitment Requests</button>
+        <button class="tab-btn" data-tab="drivesTab">Placement Drives</button>
+        <button class="tab-btn" data-tab="applicationsTab">Student Applications</button>
+        <button class="tab-btn" data-tab="studentsTab">Student Directory</button>
+        <button class="tab-btn" data-tab="statisticsTab">Placement Statistics</button>
+    </nav>
+
+    <!-- Tab 1: Recruitment Requests (F8, U8) -->
+    <section id="requestsTab" class="tab-pane active">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recruiter Submissions</h2>
+                <button class="btn btn-outline btn-sm" id="refreshRequestsBtn">Refresh</button>
+            </div>
+            <div id="requestsContainer">
+                <p style="color: var(--slate-500);">Loading recruitment requests...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tab 2: Placement Drives (F9, U9) -->
+    <section id="drivesTab" class="tab-pane">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Active & Scheduled Placement Drives</h2>
+                <button class="btn btn-outline btn-sm" id="refreshDrivesBtn">Refresh</button>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Company</th>
+                        <th>Job Role</th>
+                        <th>Salary (LPA)</th>
+                        <th>Min CGPA</th>
+                        <th>Max Backlogs</th>
+                        <th>Branches</th>
+                        <th>Deadline</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="drivesTableBody">
+                    <tr><td colspan="10" style="text-align: center; color: var(--slate-500);">Loading drives...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tab 3: Student Applications (F13, U13) -->
+    <section id="applicationsTab" class="tab-pane">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Application Management</h2>
+                    <p style="font-size: 13px; color: var(--slate-500); margin: 2px 0 0;">
+                        Manage candidate statuses individually or use 1-click bulk operations.
+                    </p>
+                </div>
+                <div class="filter-bar" style="margin-bottom: 0;">
+                    <select id="appDriveFilter" style="width: auto;">
+                        <option value="0">All Placement Drives</option>
+                    </select>
+                    <select id="appStatusFilter" style="width: auto;">
+                        <option value="ALL">All Statuses</option>
+                        <option value="APPLIED">APPLIED</option>
+                        <option value="SHORTLISTED">SHORTLISTED</option>
+                        <option value="SELECTED">SELECTED</option>
+                        <option value="REJECTED">REJECTED</option>
+                    </select>
+                    <input type="text" id="appSearchInput" placeholder="Search student or company..." style="width: 200px;">
+                    <button class="btn btn-blue btn-sm" id="syncShortlistBtn" title="Automatically set status to SHORTLISTED for all students on the recruiter's shortlist">
+                        ⚡ Sync Recruiter Shortlist
+                    </button>
+                    <button class="btn btn-outline btn-sm" id="refreshAppsBtn">Refresh</button>
+                </div>
+            </div>
+
+            <!-- 1-Click Bulk Actions Bar -->
+            <div id="bulkActionsBar" style="display: flex; align-items: center; justify-content: space-between; background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: var(--radius-sm); padding: 10px 16px; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                <div style="font-size: 13px; font-weight: 600; color: var(--primary); display: flex; align-items: center; gap: 8px;">
+                    <span>Selection:</span>
+                    <strong id="selectedAppsCount">0</strong> applications selected
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <span style="font-size: 12px; color: var(--slate-600); font-weight: 600;">1-Click Bulk Change:</span>
+                    <button type="button" class="btn btn-sm btn-outline bulk-status-btn" data-status="SHORTLISTED" style="color: var(--primary); border-color: var(--primary-border); background: #ffffff;">
+                        ✓ Mark Shortlisted
+                    </button>
+                    <button type="button" class="btn btn-sm btn-success bulk-status-btn" data-status="SELECTED">
+                        🎉 Mark Selected (Place)
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger bulk-status-btn" data-status="REJECTED">
+                        ✗ Mark Rejected
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline bulk-status-btn" data-status="APPLIED" style="background: #ffffff;">
+                        Reset to Applied
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th style="width: 40px; text-align: center;">
+                            <input type="checkbox" id="selectAllAppsCheckbox" title="Select all applications" style="cursor: pointer;">
+                        </th>
+                        <th>App ID</th>
+                        <th>Student Name</th>
+                        <th>Roll No</th>
+                        <th>Branch</th>
+                        <th>CGPA</th>
+                        <th>Company & Role</th>
+                        <th>Applied Date</th>
+                        <th>Resume</th>
+                        <th>Current Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                    </thead>
+                    <tbody id="applicationsTableBody">
+                    <tr><td colspan="11" style="text-align: center; color: var(--slate-500);">Loading applications...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tab 4: Student Directory (F14, U14) -->
+    <section id="studentsTab" class="tab-pane">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Student Academic Directory</h2>
+                <div class="filter-bar" style="margin-bottom: 0;">
+                    <input type="text" id="studentSearchQuery" placeholder="Search by name, roll no, skills..." style="width: 260px;">
+                    <select id="studentBranchFilter" style="width: auto;">
+                        <option value="ALL">All Branches</option>
+                        <option value="CSE">CSE</option>
+                        <option value="ECE">ECE</option>
+                        <option value="EEE">EEE</option>
+                        <option value="MECH">MECH</option>
+                        <option value="CIVIL">CIVIL</option>
+                    </select>
+                    <select id="studentPlacedFilter" style="width: auto;">
+                        <option value="ALL">All Placement Statuses</option>
+                        <option value="true">Placed Only</option>
+                        <option value="false">Unplaced Only</option>
+                    </select>
+                    <button class="btn btn-outline btn-sm" id="searchStudentsBtn">Search</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Branch</th>
+                        <th>Grad Year</th>
+                        <th>CGPA</th>
+                        <th>Backlogs</th>
+                        <th>Skills</th>
+                        <th>Resume</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody id="studentsTableBody">
+                    <tr><td colspan="10" style="text-align: center; color: var(--slate-500);">Loading student records...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tab 5: Placement Statistics (F15, U15) -->
+    <section id="statisticsTab" class="tab-pane">
+        <!-- Summary Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Students</div>
+                <div class="stat-value" id="statTotalStudents">0</div>
+                <div class="stat-subtext">Registered candidates</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Placed Students</div>
+                <div class="stat-value" id="statPlacedStudents" style="color: var(--success);">0</div>
+                <div class="stat-subtext" id="statUnplacedSubtext">0 unplaced</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Placement Rate</div>
+                <div class="stat-value" id="statPlacementRate" style="color: var(--primary);">0%</div>
+                <div class="stat-subtext">Overall campus placement</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Average Package</div>
+                <div class="stat-value" id="statAvgPackage">₹0 LPA</div>
+                <div class="stat-subtext">Average annual CTC</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Highest Package</div>
+                <div class="stat-value" id="statMaxPackage" style="color: var(--warning);">₹0 LPA</div>
+                <div class="stat-subtext">Highest offered CTC</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Drives</div>
+                <div class="stat-value" id="statTotalDrives">0</div>
+                <div class="stat-subtext">Drives conducted</div>
+            </div>
+        </div>
+
+        <!-- Department-wise & Company-wise Tables -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 24px;">
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom: 16px;">Department-Wise Placement Statistics</h3>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Total</th>
+                            <th>Placed</th>
+                            <th>Placement %</th>
+                            <th>Avg CTC</th>
+                        </tr>
+                        </thead>
+                        <tbody id="deptStatsTableBody">
+                        <tr><td colspan="5" style="text-align: center; color: var(--slate-500);">Loading stats...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom: 16px;">Company-Wise Recruitment Statistics</h3>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Company Name</th>
+                            <th>Students Placed</th>
+                            <th>Avg Package</th>
+                            <th>Highest Package</th>
+                        </tr>
+                        </thead>
+                        <tbody id="companyStatsTableBody">
+                        <tr><td colspan="4" style="text-align: center; color: var(--slate-500);">Loading stats...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Modal: Create / Edit Placement Drive -->
+<div class="modal-overlay" id="driveModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="driveModalTitle">Create Placement Drive</h3>
+            <button class="modal-close" id="closeDriveModalBtn">&times;</button>
+        </div>
+
+        <form id="driveForm">
+            <input type="hidden" id="driveFormId">
+            <input type="hidden" id="driveFormRequestId">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="driveCompany">Company Name</label>
+                    <input type="text" id="driveCompany" required>
+                </div>
+                <div class="form-group">
+                    <label for="driveRole">Job Role / Designation</label>
+                    <input type="text" id="driveRole" required>
+                </div>
+                <div class="form-group">
+                    <label for="driveSalary">Annual Salary (LPA in ₹)</label>
+                    <input type="number" id="driveSalary" step="0.1" min="1" placeholder="18.5" required>
+                </div>
+                <div class="form-group">
+                    <label for="driveMinCgpa">Minimum CGPA</label>
+                    <input type="number" id="driveMinCgpa" step="0.01" min="0" max="10" placeholder="7.5" required>
+                </div>
+                <div class="form-group">
+                    <label for="driveMaxBacklogs">Maximum Allowed Backlogs</label>
+                    <input type="number" id="driveMaxBacklogs" min="0" value="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="driveBranches">Eligible Branches (Comma-separated)</label>
+                    <input type="text" id="driveBranches" placeholder="CSE, ECE, EEE" required>
+                </div>
+                <div class="form-group">
+                    <label for="driveGradYear">Graduation Year</label>
+                    <input type="number" id="driveGradYear" min="2020" max="2035" value="2026" required>
+                </div>
+                <div class="form-group">
+                    <label for="driveLocation">Job Location</label>
+                    <input type="text" id="driveLocation" placeholder="Hyderabad / Bangalore" required>
+                </div>
+                <div class="form-group">
+                    <label for="driveDeadline">Application Deadline</label>
+                    <input type="date" id="driveDeadline" required>
+                </div>
+                <div class="form-group">
+                    <label for="driveDate">Drive Date</label>
+                    <input type="date" id="driveDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="driveStatus">Drive Status</label>
+                    <select id="driveStatus">
+                        <option value="OPEN">OPEN</option>
+                        <option value="CLOSED">CLOSED</option>
+                        <option value="COMPLETED">COMPLETED</option>
+                    </select>
+                </div>
+                <div class="form-group full-width">
+                    <label for="driveDesc">Drive Description & Eligibility Notes</label>
+                    <textarea id="driveDesc" rows="3" placeholder="Job description, technical requirements, round details..."></textarea>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+                <button type="button" class="btn btn-outline" id="cancelDriveModalBtn">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="saveDriveBtn">Save Drive</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<footer>Placement Management System &copy; 2026</footer>
+
+<script src="js/api.js"></script>
+<script src="js/officer-dashboard.js"></script>
+</body>
+</html>

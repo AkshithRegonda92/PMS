@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Placement Requests | Placement Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="login-page">
+    <section class="login-card" style="max-width: 900px;">
+        <div class="brand">
+            <div class="brand-mark">P</div>
+            <span>Placement Portal</span>
+        </div>
+
+        <div class="login-heading">
+            <h1>My Placement Requests</h1>
+            <p>View your submitted requests and their approval status.</p>
+        </div>
+
+        <div id="requestsContainer">
+            <p>Loading your requests...</p>
+        </div>
+
+        <p id="requestsMessage" class="message" role="alert"></p>
+
+        <button type="button" class="primary-button" id="refreshButton">
+            Refresh Requests
+        </button>
+
+        <p class="register-prompt">
+            <a href="recruiter-dashboard.html">Back to dashboard</a>
+        </p>
+    </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/my-requests.js"></script>
+</body>
+</html>

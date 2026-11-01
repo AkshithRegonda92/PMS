@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Placement Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<header class="navbar">
+    <a href="student-dashboard.html" class="nav-brand">
+        <div class="brand-badge">P</div>
+        <span>Placement Portal</span>
+    </a>
+    <div class="nav-right">
+        <span class="user-badge" id="navStudentName">Loading...</span>
+        <button class="nav-logout-btn" id="logoutBtn">Log out</button>
+    </div>
+</header>
+
+<!-- Main Container -->
+<main class="dashboard-container">
+    <div class="header-banner">
+        <div>
+            <h1 id="welcomeHeading">Welcome, Student</h1>
+            <p>Explore campus placement drives, track your job applications, and update your profile.</p>
+        </div>
+        <div id="placementStatusBadge"></div>
+    </div>
+
+    <!-- Alert / Notification -->
+    <div id="dashboardAlert" class="alert"></div>
+
+    <!-- Tabs Navigation -->
+    <nav class="tab-navigation">
+        <button class="tab-btn active" data-tab="drivesTab">Available Placement Drives</button>
+        <button class="tab-btn" data-tab="applicationsTab">My Applications</button>
+        <button class="tab-btn" data-tab="profileTab">My Profile & Resume</button>
+    </nav>
+
+    <!-- Tab 1: Available Placement Drives -->
+    <section id="drivesTab" class="tab-pane active">
+        <div class="filter-bar">
+            <input type="text" id="driveSearchInput" class="search-input" placeholder="Search by company or role...">
+            <select id="driveBranchFilter" style="width: auto;">
+                <option value="ALL">All Departments</option>
+                <option value="CSE">CSE</option>
+                <option value="ECE">ECE</option>
+                <option value="EEE">EEE</option>
+                <option value="MECH">MECH</option>
+                <option value="CIVIL">CIVIL</option>
+            </select>
+            <button class="btn btn-outline" id="refreshDrivesBtn">Refresh</button>
+        </div>
+
+        <div id="drivesGrid" class="drives-grid">
+            <p style="color: var(--slate-500);">Loading placement drives...</p>
+        </div>
+    </section>
+
+    <!-- Tab 2: My Applications -->
+    <section id="applicationsTab" class="tab-pane">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">My Placement Applications</h2>
+                <button class="btn btn-outline btn-sm" id="refreshAppsBtn">Refresh</button>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Application ID</th>
+                        <th>Company</th>
+                        <th>Job Role</th>
+                        <th>Package (LPA)</th>
+                        <th>Location</th>
+                        <th>Applied Date</th>
+                        <th>Drive Date</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody id="applicationsTableBody">
+                    <tr><td colspan="8" style="text-align: center; color: var(--slate-500);">Loading your applications...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tab 3: My Profile & Resume -->
+    <section id="profileTab" class="tab-pane">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+            <!-- Profile Info Form -->
+            <div class="card">
+                <h2 class="card-title" style="margin-bottom: 16px;">Academic Profile Details</h2>
+                <form id="profileForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="profRollNo">Roll Number</label>
+                            <input type="text" id="profRollNo" placeholder="e.g. 25CSB0A42" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profProgram">Program</label>
+                            <input type="text" id="profProgram" placeholder="B.Tech" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profBranch">Branch / Department</label>
+                            <select id="profBranch" required>
+                                <option value="CSE">Computer Science and Engineering (CSE)</option>
+                                <option value="ECE">Electronics and Communication (ECE)</option>
+                                <option value="EEE">Electrical and Electronics (EEE)</option>
+                                <option value="MECH">Mechanical Engineering (MECH)</option>
+                                <option value="CIVIL">Civil Engineering (CIVIL)</option>
+                                <option value="CHEM">Chemical Engineering (CHEM)</option>
+                                <option value="MME">Materials & Metallurgical (MME)</option>
+                                <option value="BIO">Biotechnology (BIO)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="profGradYear">Graduation Year</label>
+                            <input type="number" id="profGradYear" min="2020" max="2035" placeholder="2026" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profCgpa">CGPA (0 - 10.0)</label>
+                            <input type="number" id="profCgpa" step="0.01" min="0" max="10" placeholder="8.50" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profBacklogs">Active Backlogs</label>
+                            <input type="number" id="profBacklogs" min="0" placeholder="0" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="profSkills">Skills (Comma-separated)</label>
+                            <input type="text" id="profSkills" placeholder="Java, Spring Boot, MySQL, React, DSA">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-blue" style="margin-top: 12px;">Save Profile</button>
+                </form>
+            </div>
+
+            <!-- Resume Upload Section -->
+            <div class="card">
+                <h2 class="card-title" style="margin-bottom: 16px;">Resume Document</h2>
+                <p style="font-size: 13px; color: var(--slate-600); margin-bottom: 16px;">
+                    Upload your latest verified PDF resume. Recruiters and placement officers will review this during shortlisting and interview rounds.
+                </p>
+
+                <div id="currentResumeBox" style="margin-bottom: 20px; padding: 14px; background: var(--slate-50); border: 1px dashed var(--slate-200); border-radius: var(--radius-sm);">
+                    <span id="resumeStatusText" style="font-size: 13px; color: var(--slate-600);">No resume uploaded yet.</span>
+                    <div id="viewResumeBtnContainer" style="margin-top: 8px; display: none;">
+                        <a id="viewResumeLink" href="#" target="_blank" class="btn btn-outline btn-sm">
+                            📄 View Current Resume (PDF)
+                        </a>
+                    </div>
+                </div>
+
+                <form id="resumeUploadForm">
+                    <div class="form-group">
+                        <label for="resumeFile">Select PDF File (Max 5MB)</label>
+                        <input type="file" id="resumeFile" accept="application/pdf" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="uploadResumeBtn">Upload Resume</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>Placement Management System &copy; 2026</footer>
+
+<script src="js/api.js"></script>
+<script src="js/student-dashboard.js"></script>
+</body>
+</html>

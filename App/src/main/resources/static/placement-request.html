@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Placement Request</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="login-page">
+    <section class="login-card">
+        <div class="brand">
+            <div class="brand-mark">P</div>
+            <span>Placement Portal</span>
+        </div>
+
+        <div class="login-heading">
+            <h1>Placement Request</h1>
+            <p>Share your hiring requirements with the placement officer.</p>
+        </div>
+
+        <form id="requestForm">
+            <label for="company">Company name</label>
+            <input id="company" name="company" required>
+
+            <label for="jobRole">Job role</label>
+            <input id="jobRole" name="jobRole" placeholder="Software Engineer" required>
+
+            <label for="salary">Annual salary (₹)</label>
+            <input id="salary" name="salary" type="number" min="0" required>
+
+            <label for="openings">Number of students</label>
+            <input id="openings" name="openings" type="number" min="1" required>
+
+            <label for="minCgpa">Minimum CGPA</label>
+            <input id="minCgpa" name="minCgpa" type="number" min="0" max="10" step="0.01" required>
+
+            <label for="eligibleBranches">Eligible branches</label>
+            <input id="eligibleBranches" name="eligibleBranches" placeholder="CSE, ECE, EEE" required>
+
+            <label for="requiredSkills">Required skills</label>
+            <input id="requiredSkills" name="requiredSkills" placeholder="Java, SQL, Spring Boot" required>
+
+            <label for="jobDescription">Job description</label>
+            <textarea id="jobDescription" name="jobDescription" rows="4" required></textarea>
+
+            <p id="requestMessage" class="message" role="alert"></p>
+
+            <button type="submit" class="primary-button" id="submitButton">
+                Submit Request
+            </button>
+        </form>
+
+        <p class="register-prompt">
+            <a href="recruiter-dashboard.html">Back to dashboard</a>
+        </p>
+    </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/placement-request.js"></script>
+</body>
+</html>
